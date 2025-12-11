@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Mittelalter – Lernkarten</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: min(900px, 100vw - 2rem);
+            max-width: 900px;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #3b82f6;
+            transition: width 0.2s ease-out;
+        }
+
+        .card-wrapper {
+            perspective: 1000px;
+            margin-bottom: 1rem;
+        }
+
+        .card {
+            background: #f9fafb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            min-height: 160px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+
+        .card.flipped {
+            background: #eef2ff;
+        }
+
+        .card-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .side-indicator {
+            position: absolute;
+            top: 0.75rem;
+            right: 1rem;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 0.75rem;
+            left: 1rem;
+            font-size: 0.8rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .counter {
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.3rem;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 1rem;
+            }
+            .card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <h1>Mittelalter – Lernkarten</h1>
+    <p class="subtitle">Tippe/Klicke auf die Karte, um die Antwort zu sehen.</p>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="card-wrapper">
+        <div class="card" id="card">
+            <span class="category-badge" id="categoryBadge"></span>
+            <span class="side-indicator" id="sideIndicator"></span>
+            <div class="card-text" id="cardText"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="prevBtn">◀ Zurück</button>
+        <span class="counter" id="counterText"></span>
+        <button class="btn" id="flipBtn">Frage / Antwort</button>
+        <button class="btn" id="nextBtn">Weiter ▶</button>
+    </div>
+
+    <p class="hint">Tipp: Nutze „Zurück“ und „Weiter“, um alle Fragen mehrmals zu wiederholen.</p>
+</div>
+
+<script>
+    const cards = [
+        // Karl der Große
+        {
+            category: "Karl der Große",
+            question: "1. Welche Aufgaben hatte ein Kaiser im Mittelalter? (Nenne zwei.)",
+            answer: "Antwort:\nEin Kaiser sollte\n• das Reich schützen (Heer anführen)\n• gerecht regieren und Recht sprechen\n• für Ordnung und Frieden im Reich sorgen."
+        },
+        {
+            category: "Karl der Große",
+            question: "2. Wie schützte Karl der Große die Grenzen seines Reiches?",
+            answer: "Antwort:\nKarl der Große ließ die Grenzen durch sogenannte „Marken“ schützen. Das waren Grenzgebiete mit Soldaten und Beamten, die Angriffe abwehren sollten."
+        },
+        {
+            category: "Karl der Große",
+            question: "3. Warum gab es im Reich Karls keine Hauptstadt?",
+            answer: "Antwort:\nKarl war ein Reisekönig. Er zog mit seinem Hof von Ort zu Ort und regierte von verschiedenen Pfalzen aus. Deshalb gab es keine feste Hauptstadt."
+        },
+        {
+            category: "Karl der Große",
+            question: "4. Welche drei Symbole eines Kaisers gab es und was bedeuteten sie?",
+            answer: "Antwort:\n• Krone – Zeichen seiner Macht und Herrschaft (von Gott verliehen)\n• Zepter – Zeichen der Regierungsgewalt\n• Reichsapfel – Zeichen für das christliche Weltreich."
+        },
+        {
+            category: "Karl der Große",
+            question: "5. Von welchem Namen stammt der Begriff „Kaiser“ ursprünglich ab?",
+            answer: "Antwort:\nDer Begriff „Kaiser“ stammt vom römischen Herrschernamen „Caesar“."
+        },
+        {
+            category: "Karl der Große",
+            question: "6. Wie hieß der Titel des Kaisers in der russischen Sprache?",
+            answer: "Antwort:\nIn Russland hieß der Kaiser „Zar“."
+        },
+        {
+            category: "Karl der Große",
+            question: "7. Warum gilt Karls Reich als einmalig in Mitteleuropa?",
+            answer: "Antwort:\nWeil es ein sehr großes Reich war, das viele Völker und Gebiete vereinte und das erste so mächtige Reich in Mitteleuropa seit dem Römischen Reich war."
+        },
+
+        // Die Pest
+        {
+            category: "Die Pest",
+            question: "8. Wie wurde die Pest noch genannt?",
+            answer: "Antwort:\nDie Pest wurde auch „der schwarze Tod“ genannt."
+        },
+        {
+            category: "Die Pest",
+            question: "9. Wie viele Menschen starben durch die Pest?",
+            answer: "Antwort:\nDurch die Pest starben etwa 25 Millionen Menschen – ungefähr ein Drittel der europäischen Bevölkerung."
+        },
+        {
+            category: "Die Pest",
+            question: "10. Wer brachte die Pest nach Europa?",
+            answer: "Antwort:\nSeefahrer brachten die Pest nach Europa."
+        },
+        {
+            category: "Die Pest",
+            question: "11. Wie wurde die Beulenpest übertragen?",
+            answer: "Antwort:\nDie Beulenpest wurde durch den Biss von Rattenflöhen übertragen."
+        },
+        {
+            category: "Die Pest",
+            question: "12. Warum trugen die Ärzte im Mittelalter bei der Pestbehandlung schnabelartige Masken?",
+            answer: "Antwort:\nDie Masken waren mit Öl und Kräutern gefüllt und sollten die Ärzte vor einer Ansteckung schützen."
+        },
+
+        // Mythos Ritter
+        {
+            category: "Mythos Ritter",
+            question: "13. Was muss ein Ritter tun, wenn der König nach den Waffen ruft?",
+            answer: "Antwort:\nEr muss dem Befehl des Königs folgen und in den Krieg ziehen. Tut er das nicht, drohen schwere Strafen, bis hin zur Hinrichtung."
+        },
+        {
+            category: "Mythos Ritter",
+            question: "14. Wie lange gab es Ritter?",
+            answer: "Antwort:\nDie Blütezeit des Rittertums begann im 8. Jahrhundert und endete im 15. Jahrhundert."
+        },
+        {
+            category: "Mythos Ritter",
+            question: "15. Waren Ritter wohlhabend/reich?",
+            answer: "Antwort:\nJa. Wer Ritter sein wollte, musste reich sein. Pferde, Rüstung, Waffen und Helfer waren sehr teuer."
+        },
+        {
+            category: "Mythos Ritter",
+            question: "16. Wie heißt die Schutzkleidung eines Ritters?",
+            answer: "Antwort:\nDie Schutzkleidung eines Ritters nennt man „Rüstung“."
+        },
+        {
+            category: "Mythos Ritter",
+            question: "17. Was war die Aufgabe von Rittern?",
+            answer: "Antwort:\nEin Ritter musste kämpfen und verteidigen, treu und gehorsam sein und die Befehle seines Dienstherren erfüllen."
+        },
+
+        // Reichtum und Elend
+        {
+            category: "Reichtum und Elend",
+            question: "18. Was trugen die Reichen im Mittelalter für Kleidung?",
+            answer: "Antwort:\nEdle Herren trugen über Unterhemd und Unterhose aus Leinen ein langes Gewand, dazu einen Mantel, der mit einer Fibel (Spange) gehalten wurde. Ritter trugen im Kampf zusätzlich eine Rüstung."
+        },
+        {
+            category: "Reichtum und Elend",
+            question: "19. Was waren Zünfte und Gilden?",
+            answer: "Antwort:\n• Zünfte: Zusammenschluss von Handwerkern eines gleichen Handwerks.\n• Gilden: Zusammenschluss von Händlern.\nSie regelten u. a. Anzahl der Meister, Gesellen und Lehrlinge, Zahl der Betriebe, Löhne, Arbeitszeiten, Ausbildung und kontrollierten die Qualität der Waren."
+        },
+        {
+            category: "Reichtum und Elend",
+            question: "20. Wer zählte zu den unehrlichen Leuten?",
+            answer: "Antwort:\nZu den unehrlichen Leuten gehörten Menschen, deren Arbeit als „nicht wichtig“ oder „nicht ehrenhaft“ galt."
+        },
+        {
+            category: "Reichtum und Elend",
+            question: "21. Welche Menschen gehörten zu den unehrlichen Menschen?",
+            answer: "Antwort:\nBerufe ohne „Ehre“, z. B. Henker, Totengräber, Spielleute, Schäfer, Lumpensammler, Gerber usw."
+        },
+
+        // Dorf und Stadt
+        {
+            category: "Dorf und Stadt",
+            question: "22. Was bedeutet „Stadtluft macht frei“?",
+            answer: "Antwort:\nWer in der Stadt lebte, war meist frei und musste niemandem mehr dienen. Deshalb sagte man: „Stadtluft macht frei“."
+        },
+        {
+            category: "Dorf und Stadt",
+            question: "23. Was war das Bürgerrecht und wer erhielt es?",
+            answer: "Antwort:\nDas Bürgerrecht erhielt jede Person, die in der Stadt ein Grundstück besaß."
+        },
+        {
+            category: "Dorf und Stadt",
+            question: "24. Wie viel Prozent der Bevölkerung lebten im Mittelalter auf dem Land oder in einem Dorf? Wie viele Menschen lebten in einem typischen Dorf?",
+            answer: "Antwort:\nEtwa 85–95 % der Menschen lebten auf dem Land oder in einem Dorf. Ein typisches Dorf hatte ungefähr 70 Einwohnerinnen und Einwohner."
+        },
+        {
+            category: "Dorf und Stadt",
+            question: "25. Welchen Beruf übte der Großteil der Dorfbevölkerung aus?",
+            answer: "Antwort:\nDie meisten Dorfbewohner waren Bauern. Sie lebten auf eigenem oder geliehenem Land."
+        },
+        {
+            category: "Dorf und Stadt",
+            question: "26. Was war der „Zehent“?",
+            answer: "Antwort:\nDer Zehent war eine Abgabe: Der Bauer musste jeden zehnten Teil seines Ertrags (also 10 %) an den Pfarrer oder den Grundbesitzer abgeben."
+        },
+
+        // Burg
+        {
+            category: "Mittelalterliche Burg",
+            question: "27. Nenne die drei Burgarten. Zu welcher gehört die Festung Hohensalzburg?",
+            answer: "Antwort:\nDie drei Burgarten sind Höhenburg, Höhlenburg und Wasserburg.\nDie Festung Hohensalzburg ist eine Höhenburg."
+        },
+        {
+            category: "Mittelalterliche Burg",
+            question: "28. Was war ein Abort, was war die Pechnase?",
+            answer: "Antwort:\n• Abort: Die Toilette der Burg.\n• Pechnase: Eine Öffnung in der Mauer, aus der heißes Öl oder andere unangenehme Flüssigkeiten zur Verteidigung auf Angreifer gegossen wurden."
+        },
+        {
+            category: "Mittelalterliche Burg",
+            question: "29. Was war der Hauptzweck einer Burg im Mittelalter?",
+            answer: "Antwort:\nEine Burg diente der Verteidigung gegen fremde Heere und Räuber, war Verwaltungssitz, Vorratslager und Ort des Gerichts."
+        },
+        {
+            category: "Mittelalterliche Burg",
+            question: "30. Ordne der Abbildung der Burg die richtigen Begriffe zu. (siehe Freiarbeit)",
+            answer: "Antwort (Hinweis):\nBeschrifte z. B. Bergfried, Palas, Zinnen, Tor, Ringmauer, Burggraben usw. – nutze dazu die Burg-Abbildung aus deiner Freiarbeit."
+        }
+    ];
+
+    let currentIndex = 0;
+    let showingAnswer = false;
+
+    const cardEl = document.getElementById("card");
+    const cardTextEl = document.getElementById("cardText");
+    const sideIndicatorEl = document.getElementById("sideIndicator");
+    const categoryBadgeEl = document.getElementById("categoryBadge");
+    const counterTextEl = document.getElementById("counterText");
+    const progressFillEl = document.getElementById("progressFill");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const flipBtn = document.getElementById("flipBtn");
+
+    function renderCard() {
+        const card = cards[currentIndex];
+        categoryBadgeEl.textContent = card.category;
+        cardTextEl.textContent = showingAnswer ? card.answer : card.question;
+        sideIndicatorEl.textContent = showingAnswer ? "Antwort" : "Frage";
+        cardEl.classList.toggle("flipped", showingAnswer);
+        counterTextEl.textContent = `Karte ${currentIndex + 1} von ${cards.length}`;
+        progressFillEl.style.width = ((currentIndex + 1) / cards.length * 100) + "%";
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === cards.length - 1;
+    }
+
+    function nextCard() {
+        if (currentIndex < cards.length - 1) {
+            currentIndex++;
+            showingAnswer = false;
+            renderCard();
+        }
+    }
+
+    function prevCard() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            showingAnswer = false;
+            renderCard();
+        }
+    }
+
+    function flipCard() {
+        showingAnswer = !showingAnswer;
+        renderCard();
+    }
+
+    cardEl.addEventListener("click", flipCard);
+    flipBtn.addEventListener("click", flipCard);
+    nextBtn.addEventListener("click", nextCard);
+    prevBtn.addEventListener("click", prevCard);
+
+    // Initial anzeigen
+    renderCard();
+</script>
+</body>
+</html>
